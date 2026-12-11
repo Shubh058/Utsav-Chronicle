@@ -1,0 +1,501 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load heritage_tags %}
+
+{% block title %}{{ festival.name }} — Deep-Dive Cultural Lore & Logic | Utsav-Chronicle{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMBS & TOP NAVIGATION -->
+<div class="bg-[#F5EFE6] border-b border-amber-300/40 py-3">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs text-stone-600">
+    <div class="flex items-center gap-2">
+      <a href="{% url 'home' %}" class="hover:text-amber-800">🏛️ Almanac</a>
+      <span>/</span>
+      <a href="{% url 'home' %}?ritu={{ festival.ritu }}" class="hover:text-amber-800">{{ festival.ritu_simple }} Ritu</a>
+      <span>/</span>
+      <span class="font-bold text-amber-950">{{ festival.name }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'compare' %}?cluster={{ festival.harvest_cluster_tag|urlencode }}" class="inline-flex items-center gap-1 text-amber-800 hover:text-amber-950 font-semibold">
+        ⚖️ Compare in {{ festival.harvest_cluster_tag }} →
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- FESTIVAL HERO BANNER -->
+<section class="relative bg-indigo-950 text-amber-50 pt-12 pb-16 border-b-2 border-amber-500/40 overflow-hidden">
+  {% if festival.banner_image %}
+    <img src="{{ festival.banner_image.url }}" alt="{{ festival.name }}" class="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none">
+  {% else %}
+    <img src="{% static 'images/hero-indian-culture-alt.jpg' %}" alt="{{ festival.name }}" class="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none">
+  {% endif %}
+  <div class="absolute inset-0 bg-gradient-to-br from-indigo-950/95 via-indigo-900/85 to-amber-950/85 pointer-events-none"></div>
+  <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#F59E0B_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      
+      <!-- Festival Meta & Synopsis (8 cols) -->
+      <div class="lg:col-span-8 space-y-5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            🌸 {{ festival.get_ritu_display }}
+          </span>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-800/80 text-amber-200 border border-indigo-700">
+            🌾 {{ festival.harvest_cluster_tag }}
+          </span>
+        </div>
+
+        <h1 class="font-cinzel text-3xl sm:text-5xl font-bold tracking-tight text-amber-100">
+          {{ festival.name }}
+        </h1>
+
+        <p class="font-serif-sacred text-amber-300 text-sm sm:text-base font-semibold tracking-wide">
+          ⏳ {{ festival.lunar_solar_timing }}
+        </p>
+
+        <p class="text-stone-300 text-sm sm:text-base leading-relaxed max-w-3xl">
+          {{ festival.summary }}
+        </p>
+
+        <!-- Attire and Art Form Badges -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="p-3.5 rounded-xl bg-indigo-900/60 border border-amber-500/30 space-y-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Ceremonial Attire & Handlooms</span>
+            <p class="text-xs text-amber-100 leading-snug">{{ festival.primary_attire }}</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-indigo-900/60 border border-amber-500/30 space-y-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Traditional Sacred Art Form</span>
+            <p class="text-xs text-amber-100 leading-snug">{{ festival.primary_art_form }}</p>
+          </div>
+        </div>
+
+        <!-- Celebrated States Pills -->
+        <div class="flex items-center gap-2 pt-2 text-xs">
+          <span class="text-amber-400 font-semibold">Active Sanctuary States:</span>
+          <div class="flex flex-wrap gap-1.5">
+            {% for state in festival.states.all %}
+              <span class="px-2.5 py-0.5 rounded bg-white/10 text-amber-200 border border-white/20 font-medium">
+                {{ state.name }} ({{ state.cultural_zone.name }})
+              </span>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Visual Card / Fallback (4 cols) -->
+      <div class="lg:col-span-4">
+        <div class="rounded-2xl border-2 border-amber-500/40 shadow-2xl overflow-hidden h-72 w-full relative bg-indigo-950">
+          {% if festival.banner_image %}
+            <img src="{{ festival.banner_image.url }}" alt="{{ festival.name }}" class="w-full h-full object-cover">
+          {% else %}
+            {% fallback_festival_pattern festival.id festival.name %}
+          {% endif %}
+          
+          <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4 text-center">
+            <span class="font-cinzel text-xs uppercase tracking-widest text-amber-300 font-bold">
+              {{ festival.states.count }} States • {{ ritual_steps.count }} Rituals • {{ recipes.count }} Heirloom Recipe
+            </span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- SECTION: LORE VS LOGIC DUAL-PERSPECTIVE RITUAL SWITCHER -->
+<section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  
+  <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-6 border-b border-amber-200">
+    <div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
+        <span>⚖️</span>
+        <span>Dual Perspective Engine</span>
+      </div>
+      <h2 class="font-cinzel text-3xl font-bold text-indigo-950">
+        Ritual Steps: Lore vs. Logic
+      </h2>
+      <p class="text-sm text-stone-600 max-w-2xl mt-1">
+        Every ancient ceremony contains two halves of the same truth: the mythological spiritual narrative (Lore) and the physical, ecological, and Ayurvedic rationale (Logic).
+      </p>
+    </div>
+
+    <!-- Global Perspective Switcher -->
+    <div class="mt-6 md:mt-0 flex items-center gap-1.5 p-1.5 rounded-xl bg-amber-100/70 border border-amber-300 text-xs font-bold">
+      <button 
+        type="button" 
+        data-global-perspective="dual" 
+        class="px-3 py-1.5 rounded-lg bg-amber-600 text-white shadow-sm transition-all"
+      >
+        ✨ Dual Perspective (Both)
+      </button>
+      <button 
+        type="button" 
+        data-global-perspective="lore" 
+        class="px-3 py-1.5 rounded-lg bg-amber-100/60 text-amber-900 hover:bg-amber-200/60 transition-all"
+      >
+        🕉️ Sacred Lore Only
+      </button>
+      <button 
+        type="button" 
+        data-global-perspective="logic" 
+        class="px-3 py-1.5 rounded-lg bg-amber-100/60 text-amber-900 hover:bg-amber-200/60 transition-all"
+      >
+        🔬 Scientific Logic Only
+      </button>
+    </div>
+  </div>
+
+  <!-- Ritual Steps List -->
+  <div class="space-y-8">
+    {% for step in ritual_steps %}
+      <div class="ritual-step-card bg-white rounded-2xl border border-amber-200/80 shadow-md hover:shadow-lg transition-all overflow-hidden manuscript-border">
+        
+        <!-- Step Header Bar -->
+        <div class="bg-gradient-to-r from-indigo-950 to-indigo-900 text-amber-50 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-amber-500/30">
+          <div class="flex items-center gap-3">
+            <span class="w-8 h-8 rounded-full bg-amber-600 text-white font-bold flex items-center justify-center text-sm shadow">
+              {{ step.step_order }}
+            </span>
+            <div>
+              <h3 class="font-cinzel text-lg sm:text-xl font-bold text-amber-100">
+                {{ step.ritual_title }}
+              </h3>
+              <p class="text-xs text-amber-300/80 font-mono">
+                Optimal Timing: <strong>{{ step.time_of_day }}</strong>
+              </p>
+            </div>
+          </div>
+
+          <!-- Individual Card Perspective Buttons -->
+          <div class="flex items-center gap-1 bg-indigo-900/80 p-1 rounded-lg border border-amber-500/30 text-xs font-semibold self-start sm:self-auto">
+            <button type="button" class="btn-show-dual px-2.5 py-1 rounded bg-amber-600 text-white">Dual</button>
+            <button type="button" class="btn-show-lore px-2.5 py-1 rounded text-amber-200 hover:text-white">Lore</button>
+            <button type="button" class="btn-show-logic px-2.5 py-1 rounded text-amber-200 hover:text-white">Logic</button>
+          </div>
+        </div>
+
+        <!-- Step Procedural Description -->
+        <div class="p-6 bg-[#FCFAF5] border-b border-amber-100">
+          <p class="text-sm text-stone-700 leading-relaxed">
+            <strong class="text-indigo-950 font-serif-sacred">The Procedural Rite:</strong> {{ step.description }}
+          </p>
+        </div>
+
+        <!-- Dual Perspective Body: Side-by-Side Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-amber-200">
+          
+          <!-- Lore Perspective (Left) -->
+          <div class="section-lore p-6 bg-amber-50/30 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-md bg-amber-600/20 text-amber-700 font-bold flex items-center justify-center text-xs">🕉️</span>
+              <h4 class="font-cinzel text-sm font-bold uppercase tracking-wider text-amber-900">
+                The Sacred Lore & Metaphor
+              </h4>
+            </div>
+            <p class="text-sm text-stone-700 leading-relaxed font-serif-sacred">
+              {{ step.symbolic_meaning }}
+            </p>
+          </div>
+
+          <!-- Logic Perspective (Right) -->
+          <div class="section-logic p-6 bg-indigo-50/30 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-md bg-emerald-600/20 text-emerald-800 font-bold flex items-center justify-center text-xs">🔬</span>
+              <h4 class="font-cinzel text-sm font-bold uppercase tracking-wider text-emerald-900">
+                The Ayurvedic & Ecological Logic
+              </h4>
+            </div>
+            <p class="text-sm text-stone-700 leading-relaxed">
+              {{ step.scientific_ayurvedic_rationale }}
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    {% endfor %}
+  </div>
+
+</section>
+
+
+<!-- SECTION: LINKED HEIRLOOM KITCHEN WITH SERVING SIZE SCALER -->
+<section class="py-16 bg-[#F5EFE6] border-y border-amber-300/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <div class="mb-10 text-center max-w-3xl mx-auto space-y-2">
+      <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Ancestral Culinary Chemistry</span>
+      <h2 class="font-cinzel text-3xl sm:text-4xl font-bold text-indigo-950">
+        The Heirloom Festival Kitchen
+      </h2>
+      <p class="text-sm text-stone-600">
+        Ceremonial recipes calibrated across generations to nourish biological vitality during seasonal transitions. Scale serving sizes dynamically below.
+      </p>
+    </div>
+
+    {% for recipe in recipes %}
+      <div 
+        class="bg-white rounded-2xl border-2 border-amber-300/80 shadow-xl overflow-hidden manuscript-card p-6 sm:p-10 mb-8"
+        data-serving-scaler
+        data-base-serving="{{ recipe.serving_base }}"
+      >
+        
+        <!-- Recipe Header Ribbon -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 border-b border-amber-200">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold {{ recipe.dietary_tag|dietary_badge_class }} border">
+                {{ recipe.dietary_tag }}
+              </span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">
+                📍 {{ recipe.region }}
+              </span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-stone-100 text-stone-800 border border-stone-200">
+                🍲 Cookware: {{ recipe.cooking_vessel }}
+              </span>
+            </div>
+
+            <h3 class="font-cinzel text-2xl sm:text-3xl font-bold text-indigo-950">
+              {{ recipe.dish_name }}
+            </h3>
+
+            <p class="text-xs text-stone-500 font-mono">
+              Prep Time: <strong>{{ recipe.prep_time_minutes }} mins</strong> • 
+              Cook Time: <strong>{{ recipe.cooking_time_minutes }} mins</strong> • 
+              Total: <strong>{{ recipe.total_time_minutes }} mins</strong>
+            </p>
+          </div>
+
+          <!-- Dynamic Serving Scaler Controls -->
+          <div class="bg-amber-50/80 p-4 rounded-2xl border border-amber-300 text-center space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-900">
+              Serving Size Scaler
+            </div>
+            
+            <div class="flex items-center justify-center gap-3">
+              <button type="button" class="serving-minus w-8 h-8 rounded-full bg-white border border-amber-400 text-amber-900 font-bold hover:bg-amber-600 hover:text-white transition-colors shadow-sm text-sm">
+                −
+              </button>
+              <div class="text-xl font-cinzel font-bold text-indigo-950 min-w-[50px]">
+                <span class="serving-number text-amber-800 text-2xl font-extrabold">{{ recipe.serving_base }}</span>
+                <span class="text-xs text-stone-500 font-normal block -mt-1">Servings</span>
+              </div>
+              <button type="button" class="serving-plus w-8 h-8 rounded-full bg-white border border-amber-400 text-amber-900 font-bold hover:bg-amber-600 hover:text-white transition-colors shadow-sm text-sm">
+                +
+              </button>
+            </div>
+
+            <!-- Quick multiplier preset pills -->
+            <div class="flex items-center justify-center gap-1.5 pt-1 text-xs">
+              <button type="button" data-factor="0.5" class="multiplier-btn px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-semibold hover:border-amber-400 transition-all">
+                2x
+              </button>
+              <button type="button" data-factor="1" class="multiplier-btn px-2.5 py-1 rounded-lg bg-amber-600 text-white border border-amber-700 font-semibold shadow-sm transition-all">
+                4x (Base)
+              </button>
+              <button type="button" data-factor="1.5" class="multiplier-btn px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-semibold hover:border-amber-400 transition-all">
+                6x
+              </button>
+              <button type="button" data-factor="2" class="multiplier-btn px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-semibold hover:border-amber-400 transition-all">
+                8x
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Recipe Lore & Ayurvedic Chemistry -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
+          
+          <div class="p-5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2">
+            <h4 class="font-cinzel text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+              <span>📜</span> Ancestral Culinary Lore
+            </h4>
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed font-serif-sacred">
+              {{ recipe.cultural_story }}
+            </p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+            <h4 class="font-cinzel text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+              <span>🌿</span> Ayurvedic Seasonal Benefit
+            </h4>
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
+              {{ recipe.ayurvedic_seasonal_benefit }}
+            </p>
+          </div>
+
+        </div>
+
+        <!-- Interactive Ingredients Checklist -->
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="font-cinzel text-base font-bold text-indigo-950 flex items-center gap-2">
+              <span>🌾</span> Scaled Ingredients & Traditional Notes
+            </h4>
+            <span class="text-xs text-stone-500 italic">Check off items as you gather them</span>
+          </div>
+
+          <ul class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {% for ing in recipe.ingredients.all %}
+              <li class="flex items-start gap-3 p-3 rounded-xl bg-amber-50/30 border border-amber-200/60 hover:bg-amber-50 transition-colors">
+                <input 
+                  type="checkbox" 
+                  id="ing-{{ ing.id }}"
+                  class="ingredient-check mt-1 w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-amber-300 cursor-pointer"
+                >
+                <label for="ing-{{ ing.id }}" class="ingredient-label cursor-pointer text-sm flex-1">
+                  <div class="font-semibold text-stone-900">
+                    <span 
+                      class="ingredient-qty quantity-value text-amber-800 font-bold font-mono"
+                      data-base-qty="{{ ing.base_quantity }}"
+                    >
+                      {{ ing.base_quantity }}
+                    </span>
+                    <span class="text-amber-900">{{ ing.unit }}</span>
+                    <span>{{ ing.ingredient_name }}</span>
+                  </div>
+                  {% if ing.traditional_note %}
+                    <p class="text-xs text-amber-800/80 italic mt-0.5 font-serif-sacred">
+                      * {{ ing.traditional_note }}
+                    </p>
+                  {% endif %}
+                </label>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+      </div>
+    {% empty %}
+      <p class="text-center text-stone-500 py-8">Heirloom recipes currently being cataloged for this festival.</p>
+    {% endfor %}
+
+  </div>
+</section>
+
+
+<!-- SECTION: PARALLEL CELEBRATIONS IN THE SAME SEASONAL CLUSTER -->
+{% if parallel_festivals.exists %}
+<section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="mb-8 pb-4 border-b border-amber-200 flex flex-col sm:flex-row sm:items-end justify-between">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Cosmic Synchronicity</span>
+      <h2 class="font-cinzel text-2xl sm:text-3xl font-bold text-indigo-950 mt-1">
+        Parallel Celebrations: {{ festival.harvest_cluster_tag }}
+      </h2>
+      <p class="text-sm text-stone-600 mt-1">
+        While {{ festival.name }} is celebrated in {{ festival.states_list_display }}, other regions honor the same solar moment through parallel rites:
+      </p>
+    </div>
+    <a href="{% url 'compare' %}?cluster={{ festival.harvest_cluster_tag|urlencode }}" class="mt-4 sm:mt-0 px-4 py-2 rounded-lg bg-indigo-950 text-amber-200 text-xs font-bold tracking-wider uppercase hover:bg-indigo-900">
+      Open Full 4-State Comparison →
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    {% for pf in parallel_festivals %}
+      <div class="bg-white rounded-xl border border-amber-200 p-5 shadow-sm hover:shadow-md transition-all space-y-3 flex flex-col justify-between">
+        <div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+            {{ pf.states_list_display }}
+          </span>
+          <h4 class="font-cinzel text-xl font-bold text-indigo-950 mt-2">
+            <a href="{{ pf.get_absolute_url }}" class="hover:text-amber-700">{{ pf.name }}</a>
+          </h4>
+          <p class="text-xs text-stone-600 leading-relaxed mt-2 line-clamp-3">
+            {{ pf.summary }}
+          </p>
+        </div>
+
+        <div class="pt-3 border-t border-amber-100 flex items-center justify-between text-xs">
+          <span class="text-stone-500 font-mono">{{ pf.ritual_steps.count }} Rituals</span>
+          <a href="{{ pf.get_absolute_url }}" class="font-semibold text-amber-700 hover:text-amber-900">
+            Explore Parallel →
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+
+<!-- SECTION: COMMUNITY CAPSULES LINKED TO THIS FESTIVAL -->
+<section class="py-16 bg-[#FDFBF7] border-t border-amber-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b border-amber-200">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Living Oral Heritage</span>
+        <h2 class="font-cinzel text-2xl sm:text-3xl font-bold text-indigo-950 mt-1">
+          Community Capsules for {{ festival.name }}
+        </h2>
+        <p class="text-sm text-stone-600 mt-1">
+          Oral family traditions and hyper-local variations shared by authenticated cultural contributors.
+        </p>
+      </div>
+
+      <a href="{% url 'capsule_submit' %}?festival_id={{ festival.id }}" class="mt-4 sm:mt-0 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs tracking-wider uppercase shadow-md transition-all flex items-center gap-2">
+        <span>🪔</span>
+        <span>Submit Your Family Lore</span>
+      </a>
+    </div>
+
+    {% if festival_capsules.exists %}
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for capsule in festival_capsules %}
+          <div class="bg-white rounded-xl border border-amber-200/80 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-semibold text-amber-800">📍 {{ capsule.village_town_name }}, {{ capsule.state.name }}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  ✓ Verified Heritage
+                </span>
+              </div>
+
+              <h4 class="font-serif-sacred font-bold text-stone-900 text-base">
+                {{ capsule.title }}
+              </h4>
+
+              <p class="text-xs text-stone-600 leading-relaxed italic line-clamp-4">
+                "{{ capsule.family_tradition_story }}"
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-amber-100 flex items-center justify-between text-xs">
+              <span class="text-stone-500">By <strong>{{ capsule.user.first_name|default:capsule.user.username }}</strong></span>
+
+              <!-- Diya Upvote Button -->
+              <button 
+                type="button"
+                class="diya-btn flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-all {% if user.is_authenticated and capsule|has_upvoted:user %}diya-active bg-amber-100 text-amber-800 border-amber-400{% else %}bg-amber-50/70 text-stone-700 border-amber-200 hover:border-amber-400{% endif %}"
+                data-capsule-id="{{ capsule.id }}"
+                title="Light a Diya to appreciate this tradition"
+              >
+                <span class="diya-icon text-sm">🪔</span>
+                <span class="diya-count font-mono">{{ capsule.upvote_count }}</span>
+              </button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-12 bg-white rounded-2xl border border-amber-200 p-8">
+        <p class="text-sm text-stone-600">Be the first to record a family tradition or village custom for {{ festival.name }}.</p>
+        <a href="{% url 'capsule_submit' %}?festival_id={{ festival.id }}" class="mt-3 inline-block px-4 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold">
+          Record Family Lore Now
+        </a>
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}

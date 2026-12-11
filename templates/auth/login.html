@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign In — Contributor Access | Utsav-Chronicle{% endblock %}
+
+{% block content %}
+
+<section class="py-16 max-w-md mx-auto px-4 sm:px-6">
+  <div class="bg-white rounded-3xl border-2 border-amber-300 p-8 shadow-2xl manuscript-card space-y-6">
+    
+    <div class="text-center space-y-2">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-amber-600/10 border border-amber-500/40 text-amber-600 text-2xl shadow-sm">
+        🪔
+      </div>
+      <h1 class="font-cinzel text-2xl font-bold text-indigo-950">
+        Cultural Contributor Sign In
+      </h1>
+      <p class="text-xs text-stone-600 font-serif-sacred">
+        Enter the living cultural sanctuary to submit oral family lore and light Diyas.
+      </p>
+    </div>
+
+    <!-- Quick Demo Access Credentials Card for Evaluators -->
+    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs space-y-1.5">
+      <div class="flex items-center justify-between font-bold text-amber-900">
+        <span>⚡ Quick Evaluator Demo Logins</span>
+      </div>
+      <div class="text-[11px] text-stone-600 space-y-0.5 font-mono">
+        <div>Admin: <strong class="text-indigo-950">admin</strong> / Pass: <strong class="text-indigo-950">admin123</strong></div>
+        <div>Contributor: <strong class="text-indigo-950">ananya_iyer</strong> / Pass: <strong class="text-indigo-950">almanac123</strong></div>
+      </div>
+    </div>
+
+    <form method="POST" action="{% url 'login' %}" class="space-y-4">
+      {% csrf_token %}
+      {% if request.GET.next %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+      {% endif %}
+
+      <div>
+        <label for="id_username" class="block text-xs font-bold uppercase tracking-wider text-amber-950 mb-1">
+          Username
+        </label>
+        <input 
+          type="text" 
+          name="username" 
+          id="id_username" 
+          required 
+          autofocus
+          class="w-full px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50/30 text-stone-800 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+          placeholder="e.g. ananya_iyer or admin"
+        >
+      </div>
+
+      <div>
+        <label for="id_password" class="block text-xs font-bold uppercase tracking-wider text-amber-950 mb-1">
+          Password
+        </label>
+        <input 
+          type="password" 
+          name="password" 
+          id="id_password" 
+          required 
+          class="w-full px-4 py-2.5 rounded-xl border border-amber-300 bg-amber-50/30 text-stone-800 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+          placeholder="••••••••"
+        >
+      </div>
+
+      <button 
+        type="submit" 
+        class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-yellow-400 text-slate-950 font-bold text-sm uppercase tracking-wider shadow-lg shadow-amber-900/30 transition-all hover:scale-[1.02]"
+      >
+        Sign In to Almanac
+      </button>
+
+      <p class="text-center text-xs text-stone-600 pt-2">
+        Don't have a contributor pass? 
+        <a href="{% url 'signup' %}" class="font-bold text-amber-800 underline hover:text-amber-950">Create an account</a>
+      </p>
+    </form>
+
+  </div>
+</section>
+
+{% endblock %}

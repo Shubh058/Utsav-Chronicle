@@ -1,0 +1,131 @@
+<header class="sticky top-0 z-40 bg-indigo-950/95 backdrop-blur-md border-b border-amber-500/30 text-amber-50 shadow-lg">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-20">
+      
+      <!-- Brand Logo -->
+      <a href="{% url 'home' %}" class="flex items-center gap-3.5 group">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-600 via-amber-500 to-yellow-400 p-0.5 shadow-md shadow-amber-900/40 group-hover:scale-105 transition-transform duration-200">
+          <div class="w-full h-full bg-indigo-950 rounded-[10px] flex items-center justify-center">
+            <!-- Diya & Lotus Sacred Motif -->
+            <svg class="w-6 h-6 text-amber-400 group-hover:text-amber-300 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2c1 2 2 3.5 2 5a2 2 0 1 1-4 0c0-1.5 1-3 2-5z" fill="#F59E0B" stroke="#D97706"/>
+              <path d="M4 14c0 4 3.5 7 8 7s8-3 8-7H4z" fill="#78350F" stroke="#F59E0B"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-cinzel text-xl sm:text-2xl font-bold tracking-wider text-amber-100 group-hover:text-amber-300 transition-colors">
+              UTSAV<span class="text-amber-500 font-serif-sacred text-2xl">•</span>CHRONICLE
+            </span>
+            <span class="hidden md:inline-block px-2 py-0.5 text-[10px] uppercase font-bold tracking-widest bg-amber-500/20 text-amber-300 rounded border border-amber-500/30">
+              Almanac
+            </span>
+          </div>
+          <p class="text-[11px] text-amber-200/70 tracking-widest uppercase font-serif-sacred hidden sm:block">
+            The Living Indian Cultural & Culinary Almanac
+          </p>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden lg:flex items-center gap-1 xl:gap-2">
+        <a href="{% url 'home' %}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'home' %}text-amber-400 bg-white/5 border border-amber-500/30{% else %}text-amber-100/80 hover:text-amber-300 hover:bg-white/5{% endif %}">
+          🏛️ Almanac
+        </a>
+        <a href="{% url 'compare' %}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'compare' %}text-amber-400 bg-white/5 border border-amber-500/30{% else %}text-amber-100/80 hover:text-amber-300 hover:bg-white/5{% endif %}">
+          ⚖️ Parallel Traditions
+        </a>
+        <a href="{% url 'regional_explorer' %}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'regional_explorer' %}text-amber-400 bg-white/5 border border-amber-500/30{% else %}text-amber-100/80 hover:text-amber-300 hover:bg-white/5{% endif %}">
+          🗺️ Regional Explorer
+        </a>
+        <a href="{% url 'capsules_list' %}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'capsules_list' %}text-amber-400 bg-white/5 border border-amber-500/30{% else %}text-amber-100/80 hover:text-amber-300 hover:bg-white/5{% endif %}">
+          📜 Heritage Capsules
+        </a>
+        <a href="{% url 'insights' %}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'insights' %}text-amber-400 bg-white/5 border border-amber-500/30{% else %}text-amber-100/80 hover:text-amber-300 hover:bg-white/5{% endif %}">
+          📊 Cultural Analytics
+        </a>
+      </nav>
+
+      <!-- User Auth Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        {% if user.is_authenticated %}
+          <a href="{% url 'capsule_submit' %}" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-600 to-amber-500 text-slate-950 hover:from-amber-500 hover:to-yellow-400 shadow-md shadow-amber-900/30 transition-all hover:scale-[1.02]">
+            <span>🪔</span>
+            <span class="hidden sm:inline">Preserve Tradition</span>
+            <span class="sm:hidden">Preserve</span>
+          </a>
+
+          <!-- Profile / Admin Menu -->
+          <div class="relative" x-data="{ open: false }">
+            <button @click="open = !open" @click.outside="open = false" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-indigo-900/70 border border-amber-500/40 text-amber-200 text-xs sm:text-sm hover:border-amber-400 transition-colors">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-indigo-950 font-bold flex items-center justify-center text-xs">
+                {{ user.username|slice:":1"|upper }}
+              </span>
+              <span class="hidden md:inline font-medium max-w-[100px] truncate">{{ user.first_name|default:user.username }}</span>
+              <svg class="w-4 h-4 text-amber-400 transition-transform duration-200" :class="{'rotate-180': open}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+
+            <!-- Dropdown -->
+            <div x-show="open" x-cloak class="absolute right-0 mt-2 w-52 bg-indigo-950 rounded-xl shadow-2xl border border-amber-500/40 py-2 z-50 text-amber-100 text-sm">
+              <div class="px-4 py-2 border-b border-indigo-900/80">
+                <p class="text-xs text-amber-400/80 uppercase font-semibold">Contributor</p>
+                <p class="font-bold text-amber-100 truncate">{{ user.username }}</p>
+              </div>
+              <a href="{% url 'profile' %}" class="flex items-center gap-2 px-4 py-2 hover:bg-amber-500/10 hover:text-amber-300">
+                <span>🪔</span> My Preserved Lore
+              </a>
+              {% if user.is_staff %}
+                <a href="{% url 'admin:index' %}" target="_blank" class="flex items-center gap-2 px-4 py-2 hover:bg-amber-500/10 hover:text-amber-300">
+                  <span>⚙️</span> Django Admin Panel
+                </a>
+              {% endif %}
+              <div class="border-t border-indigo-900/80 my-1"></div>
+              <a href="{% url 'logout' %}" class="flex items-center gap-2 px-4 py-2 text-rose-300 hover:bg-rose-500/10 hover:text-rose-200">
+                <span>🚪</span> Sign Out
+              </a>
+            </div>
+          </div>
+
+        {% else %}
+          <a href="{% url 'login' %}" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-amber-200 hover:text-amber-100 hover:bg-white/5 transition-colors">
+            Sign In
+          </a>
+          <a href="{% url 'signup' %}" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-600 text-white hover:bg-amber-500 shadow-md shadow-amber-900/30 transition-all">
+            Join Almanac
+          </a>
+        {% endif %}
+
+        <!-- Mobile Menu Trigger -->
+        <div class="lg:hidden" x-data="{ mobileOpen: false }">
+          <button @click="mobileOpen = !mobileOpen" class="p-2 rounded-lg text-amber-300 hover:bg-white/10">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+
+          <!-- Mobile Dropdown -->
+          <div x-show="mobileOpen" @click.outside="mobileOpen = false" x-cloak class="absolute top-20 left-0 right-0 bg-indigo-950 border-b border-amber-500/30 p-4 space-y-2 z-50 text-amber-100 shadow-2xl">
+            <a href="{% url 'home' %}" class="block px-3 py-2 rounded-lg hover:bg-white/5">🏛️ Almanac Dashboard</a>
+            <a href="{% url 'compare' %}" class="block px-3 py-2 rounded-lg hover:bg-white/5">⚖️ Parallel Traditions</a>
+            <a href="{% url 'regional_explorer' %}" class="block px-3 py-2 rounded-lg hover:bg-white/5">🗺️ Regional Explorer</a>
+            <a href="{% url 'capsules_list' %}" class="block px-3 py-2 rounded-lg hover:bg-white/5">📜 Heritage Capsules</a>
+            <a href="{% url 'insights' %}" class="block px-3 py-2 rounded-lg hover:bg-white/5">📊 Cultural Analytics</a>
+            {% if not user.is_authenticated %}
+              <div class="pt-3 border-t border-indigo-900 flex gap-2">
+                <a href="{% url 'login' %}" class="w-1/2 text-center py-2 rounded-lg bg-indigo-900 text-amber-200">Sign In</a>
+                <a href="{% url 'signup' %}" class="w-1/2 text-center py-2 rounded-lg bg-amber-600 text-white">Join</a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</header>

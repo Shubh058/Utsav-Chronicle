@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load heritage_tags %}
+
+{% block title %}Parallel Traditions Comparator — Multi-State Seasonal Analysis | Utsav-Chronicle{% endblock %}
+
+{% block content %}
+
+<!-- HEADER & INTRO -->
+<section class="relative bg-indigo-950 text-amber-50 py-12 border-b-2 border-amber-500/40 overflow-hidden">
+  <img src="{% static 'images/hero-indian-culture-alt.jpg' %}" alt="Indian Heritage Architecture Backdrop" class="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none">
+  <div class="absolute inset-0 bg-gradient-to-r from-indigo-950/95 via-indigo-950/80 to-slate-900/75 pointer-events-none"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 relative z-10">
+    
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-widest">
+      <span>⚖️</span>
+      <span>Comparative Cultural Anthropology</span>
+    </div>
+
+    <h1 class="font-cinzel text-3xl sm:text-4xl lg:text-5xl font-bold text-amber-100">
+      Parallel Traditions Comparator
+    </h1>
+
+    <p class="font-serif-sacred text-amber-200/90 text-base sm:text-lg max-w-3xl leading-relaxed">
+      Witness how India celebrates the exact same celestial transitions through distinct, hyper-local ecological idioms. Select an astronomical cluster below to compare side-by-side.
+    </p>
+
+    <!-- Cluster Selection Tabs -->
+    <div class="pt-4 flex flex-wrap gap-2">
+      {% for cluster in all_clusters %}
+        <a 
+          href="{% url 'compare' %}?cluster={{ cluster|urlencode }}" 
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold tracking-wide transition-all {% if selected_cluster == cluster %}bg-gradient-to-r from-amber-600 to-amber-500 text-slate-950 shadow-lg scale-105 border border-amber-400{% else %}bg-indigo-900/60 text-amber-200 hover:bg-indigo-800/80 border border-amber-500/30{% endif %}"
+        >
+          🌾 {{ cluster }}
+        </a>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+
+<!-- COMPARISON MATRIX WRAPPER -->
+<section class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  
+  <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h2 class="font-cinzel text-2xl font-bold text-indigo-950">
+        Comparing {{ festivals.count }} Traditions in: <span class="text-amber-700">"{{ selected_cluster }}"</span>
+      </h2>
+      <p class="text-xs text-stone-500 mt-0.5">
+        Scroll horizontally on smaller screens to view all parallel columns side-by-side.
+      </p>
+    </div>
+
+    <!-- Custom Multi-Festival Selector Dropdown Tool -->
+    <div x-data="{ customOpen: false }" class="relative">
+      <button 
+        @click="customOpen = !customOpen"
+        class="px-4 py-2 rounded-xl bg-white border border-amber-300 text-stone-800 text-xs font-semibold hover:bg-amber-50 transition-colors flex items-center gap-2 shadow-sm"
+      >
+        <span>🔍 Compare Custom Festivals</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </button>
+
+      <!-- Custom Selector Modal / Dropdown -->
+      <div 
+        x-show="customOpen" 
+        @click.outside="customOpen = false"
+        x-cloak
+        class="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-amber-300 p-4 z-50 text-xs space-y-3"
+      >
+        <p class="font-bold text-stone-800 font-cinzel">Select Any 2 to 4 Festivals:</p>
+        <form method="GET" action="{% url 'compare' %}" id="customCompareForm" class="space-y-2">
+          <div class="max-h-56 overflow-y-auto space-y-1.5 pr-1">
+            {% for f in all_festivals %}
+              <label class="flex items-center gap-2 p-1.5 rounded hover:bg-amber-50 cursor-pointer">
+                <input type="checkbox" name="selected_ids" value="{{ f.id }}" class="rounded text-amber-600 focus:ring-amber-500">
+                <span class="font-medium text-stone-800">{{ f.name }}</span>
+                <span class="text-[10px] text-stone-400">({{ f.states.first.name }})</span>
+              </label>
+            {% endfor %}
+          </div>
+          <button 
+            type="button" 
+            onclick="submitCustomCompare()" 
+            class="w-full py-2 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-lg uppercase tracking-wider text-[11px]"
+          >
+            Compare Selected
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function submitCustomCompare() {
+      const checked = document.querySelectorAll('input[name="selected_ids"]:checked');
+      if (checked.length < 2) {
+        alert("Please select at least 2 festivals to compare.");
+        return;
+      }
+      const ids = Array.from(checked).map(c => c.value).join(',');
+      window.location.href = `/compare/?ids=${ids}`;
+    }
+  </script>
+
+  <!-- COMPARISON TABLE / MATRIX -->
+  {% if festivals.exists %}
+    <div class="overflow-x-auto rounded-2xl border-2 border-amber-300 shadow-xl bg-white">
+      <table class="w-full text-left border-collapse min-w-[900px]">
+        
+        <!-- HEADER ROW: Festivals -->
+        <thead>
+          <tr class="bg-indigo-950 text-amber-100 divide-x divide-indigo-900 border-b-2 border-amber-500/40">
+            <th class="p-5 w-48 text-xs font-bold uppercase tracking-wider text-amber-400 bg-indigo-900/60 sticky left-0 z-20">
+              Comparative Dimension
+            </th>
+            {% for f in festivals %}
+              <th class="p-6 text-center align-top relative space-y-2">
+                <span class="px-2.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  {{ f.ritu_simple }}
+                </span>
+                <h3 class="font-cinzel text-xl font-bold text-amber-100 hover:text-amber-300 transition-colors">
+                  <a href="{{ f.get_absolute_url }}">{{ f.name }}</a>
+                </h3>
+                <p class="text-xs text-amber-200/80 font-mono">
+                  📍 {{ f.states_list_display }}
+                </p>
+                <a href="{{ f.get_absolute_url }}" class="inline-block text-[11px] font-semibold text-amber-400 underline hover:text-amber-200">
+                  Deep-Dive View →
+                </a>
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-amber-200 text-xs sm:text-sm">
+          
+          <!-- Row 1: Astronomical & Solar Timing -->
+          <tr class="hover:bg-amber-50/40 transition-colors divide-x divide-amber-100">
+            <td class="p-4 font-cinzel font-bold text-indigo-950 bg-amber-50/60 sticky left-0 z-10 border-r border-amber-200">
+              ⏳ Celestial Timing & Solar Ingress
+            </td>
+            {% for f in festivals %}
+              <td class="p-4 align-top text-stone-700 font-serif-sacred leading-relaxed">
+                {{ f.lunar_solar_timing }}
+              </td>
+            {% endfor %}
+          </tr>
+
+          <!-- Row 2: Core Mythological Origin & Lore -->
+          <tr class="hover:bg-amber-50/40 transition-colors divide-x divide-amber-100 bg-[#FAF7F2]">
+            <td class="p-4 font-cinzel font-bold text-indigo-950 bg-amber-50/60 sticky left-0 z-10 border-r border-amber-200">
+              🕉️ Mythological Origin & Sacred Lore
+            </td>
+            {% for f in festivals %}
+              <td class="p-4 align-top text-stone-700 leading-relaxed space-y-2 font-serif-sacred">
+                <p class="line-clamp-6">{{ f.mythological_historical_origin }}</p>
+              </td>
+            {% endfor %}
+          </tr>
+
+          <!-- Row 3: Sacred Element & Central Ceremony -->
+          <tr class="hover:bg-amber-50/40 transition-colors divide-x divide-amber-100">
+            <td class="p-4 font-cinzel font-bold text-indigo-950 bg-amber-50/60 sticky left-0 z-10 border-r border-amber-200">
+              🔥 Sacred Element & Fire / Sun Rites
+            </td>
+            {% for f in festivals %}
+              <td class="p-4 align-top text-stone-700 leading-relaxed">
+                {% if f.ritual_steps.exists %}
+                  <div class="space-y-1.5">
+                    <strong class="text-amber-900 block font-serif-sacred">
+                      {{ f.ritual_steps.first.ritual_title }}
+                    </strong>
+                    <p class="text-xs text-stone-600 line-clamp-4">
+                      {{ f.ritual_steps.first.description }}
+                    </p>
+                  </div>
+                {% else %}
+                  <span class="text-stone-400">Ceremonies cataloged in detail view</span>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+
+          <!-- Row 4: Scientific, Ayurvedic & Ecological Logic -->
+          <tr class="hover:bg-amber-50/40 transition-colors divide-x divide-amber-100 bg-emerald-50/20">
+            <td class="p-4 font-cinzel font-bold text-emerald-950 bg-emerald-50/60 sticky left-0 z-10 border-r border-emerald-200">
+              🔬 Scientific, Ayurvedic & Ecological Logic
+            </td>
+            {% for f in festivals %}
+              <td class="p-4 align-top text-stone-800 leading-relaxed space-y-2">
+                <p class="line-clamp-6">{{ f.ecological_astronomical_significance }}</p>
+              </td>
+            {% endfor %}
+          </tr>
+
+          <!-- Row 5: Ceremonial Attire & Handlooms -->
+          <tr class="hover:bg-amber-50/40 transition-colors divide-x divide-amber-100">
+            <td class="p-4 font-cinzel font-bold text-indigo-950 bg-amber-50/60 sticky left-0 z-10 border-r border-amber-200">
+              👘 Ceremonial Attire & Handlooms
+            </td>
+            {% for f in festivals %}
+              <td class="p-4 align-top text-stone-700 font-medium">
+                {{ f.primary_attire }}
+              </td>
+            {% endfor %}
+          </tr>
+
+          <!-- Row 6: Signature Folk Arts & Community Sports -->
+          <tr class="hover:bg-amber-50/40 transition-colors divide-x divide-amber-100 bg-[#FAF7F2]">
+            <td class="p-4 font-cinzel font-bold text-indigo-950 bg-amber-50/60 sticky left-0 z-10 border-r border-amber-200">
+              🎨 Signature Folk Arts & Sports
+            </td>
+            {% for f in festivals %}
+              <td class="p-4 align-top text-stone-700">
+                {{ f.primary_art_form }}
+              </td>
+            {% endfor %}
+          </tr>
+
+          <!-- Row 7: Signature Heirloom Recipe & Ayurvedic Purpose -->
+          <tr class="hover:bg-amber-50/40 transition-colors divide-x divide-amber-100 bg-amber-50/40">
+            <td class="p-4 font-cinzel font-bold text-amber-950 bg-amber-100/60 sticky left-0 z-10 border-r border-amber-200">
+              🍲 Signature Ceremonial Food
+            </td>
+            {% for f in festivals %}
+              <td class="p-4 align-top space-y-2">
+                {% if f.recipes.exists %}
+                  {% with r=f.recipes.first %}
+                    <div class="space-y-1">
+                      <div class="flex items-center gap-1.5">
+                        <strong class="font-cinzel text-amber-900">{{ r.dish_name }}</strong>
+                        <span class="px-1.5 py-0.2 rounded text-[10px] {{ r.dietary_tag|dietary_badge_class }}">
+                          {{ r.dietary_tag }}
+                        </span>
+                      </div>
+                      <p class="text-xs text-stone-600 italic font-serif-sacred line-clamp-3">
+                        "{{ r.ayurvedic_seasonal_benefit }}"
+                      </p>
+                      <a href="{{ f.get_absolute_url }}#kitchen" class="text-[11px] font-semibold text-amber-700 underline block pt-1">
+                        View Scaled Recipe ({{ r.ingredients.count }} ingredients) →
+                      </a>
+                    </div>
+                  {% endwith %}
+                {% else %}
+                  <span class="text-stone-400">Ceremonial food cataloged in detail</span>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Synthesis Card -->
+    <div class="mt-8 p-6 rounded-2xl bg-indigo-950 text-amber-100 border-2 border-amber-500/40 shadow-xl space-y-2">
+      <h3 class="font-cinzel text-lg font-bold text-amber-300 flex items-center gap-2">
+        <span>💡</span> Cultural Synthesis: The Agro-Astronomical Unity of India
+      </h3>
+      <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+        Notice how all four harvest traditions—whether in the sub-zero breeze of Assam's river sandbars, the dry kite-filled terraces of Gujarat, the mustard plains of Punjab, or the Kaveri paddy fields of Tamil Nadu—utilize <strong>sacred fire</strong> to burn winter agricultural debris, prepare <strong>sesame and jaggery</strong> to generate internal metabolic heat against cold drafts, and celebrate the <strong>exact same solar turning point (Uttarayan)</strong>. Diversity in form; unity in celestial logic.
+      </p>
+    </div>
+
+  {% else %}
+    <div class="text-center py-16 bg-white rounded-2xl border border-amber-200 p-8">
+      <p class="text-sm text-stone-600">No festivals found in this cluster. Try selecting "Winter Solstice Harvest".</p>
+    </div>
+  {% endif %}
+
+</section>
+
+{% endblock %}

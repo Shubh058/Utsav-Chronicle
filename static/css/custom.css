@@ -1,0 +1,155 @@
+/* ==========================================================================
+   Utsav-Chronicle: Custom Manuscript & Editorial Styles
+   ========================================================================== */
+
+:root {
+  --color-indigo-sacred: #1E1B4B;
+  --color-saffron-warm: #D97706;
+  --color-terracotta: #B45309;
+  --color-gold-turmeric: #F59E0B;
+  --color-cream-parchment: #FDFBF7;
+  --color-cream-darker: #F5EFE6;
+}
+
+body {
+  background-color: var(--color-cream-parchment);
+  color: #292524;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.bg-cultural-parchment {
+  background-image: linear-gradient(rgba(253, 251, 247, 0.86), rgba(253, 251, 247, 0.9)), url('/static/images/bg-cultural-tapestry.jpg');
+  background-size: 680px auto;
+  background-repeat: repeat;
+  background-attachment: fixed;
+}
+
+.font-serif-sacred {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-cinzel {
+  font-family: 'Cinzel', 'Playfair Display', serif;
+}
+
+/* Indian Manuscript Border Motifs */
+.manuscript-border {
+  border: 1px solid rgba(217, 119, 6, 0.25);
+  box-shadow: 0 4px 20px -2px rgba(30, 27, 75, 0.05), inset 0 0 0 1px rgba(245, 158, 11, 0.1);
+}
+
+.manuscript-card {
+  background: linear-gradient(135deg, rgba(253, 251, 247, 0.95) 0%, rgba(245, 239, 230, 0.9) 100%);
+  border: 1px solid rgba(180, 83, 9, 0.2);
+  position: relative;
+}
+
+.manuscript-card::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  border: 1px dashed rgba(217, 119, 6, 0.25);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Diya Glowing Animation */
+@keyframes diyaGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 2px rgba(245, 158, 11, 0.6)) drop-shadow(0 0 8px rgba(217, 119, 6, 0.4));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.9)) drop-shadow(0 0 16px rgba(217, 119, 6, 0.7));
+    transform: scale(1.08);
+  }
+}
+
+.diya-active {
+  animation: diyaGlow 2s infinite ease-in-out;
+  color: #D97706 !important;
+}
+
+.diya-btn:hover .diya-icon {
+  animation: diyaGlow 1.2s infinite ease-in-out;
+}
+
+/* Dual Perspective Flip / Toggle Card */
+.perspective-container {
+  perspective: 1200px;
+}
+
+.perspective-card-inner {
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.perspective-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face-front,
+.card-face-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Mandala Subtle Pattern Background */
+.bg-mandala {
+  background-image: radial-gradient(rgba(217, 119, 6, 0.08) 1.5px, transparent 1.5px), radial-gradient(rgba(30, 27, 75, 0.04) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+/* Kolam Ribbon Line */
+.kolam-divider {
+  height: 8px;
+  background-image: repeating-linear-gradient(45deg, #D97706, #D97706 8px, transparent 8px, transparent 16px);
+  opacity: 0.3;
+}
+
+/* Serving Scaler Transition */
+.quantity-value {
+  transition: all 0.25s ease-out;
+  display: inline-block;
+}
+
+.quantity-updated {
+  animation: pulseScale 0.35s ease-in-out;
+  color: #B45309;
+}
+
+@keyframes pulseScale {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.25); font-weight: 800; }
+  100% { transform: scale(1); }
+}
+
+/* Ingredient Checkbox strike */
+.ingredient-check:checked + label {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F5EFE6;
+}
+::-webkit-scrollbar-thumb {
+  background: #D97706;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B45309;
+}

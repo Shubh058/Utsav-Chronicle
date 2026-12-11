@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load heritage_tags %}
+
+{% block title %}Community Heritage Capsules — Living Oral Traditions | Utsav-Chronicle{% endblock %}
+
+{% block content %}
+
+<!-- HERO / INTRO -->
+<section class="relative bg-indigo-950 text-amber-50 py-12 border-b-2 border-amber-500/40 overflow-hidden">
+  <img src="{% static 'images/hero-indian-culture.jpg' %}" alt="Community Heritage Backdrop" class="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none">
+  <div class="absolute inset-0 bg-gradient-to-r from-indigo-950/95 via-indigo-950/80 to-indigo-900/75 pointer-events-none"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 relative z-10">
+    
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-3">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-widest">
+          <span>📜</span>
+          <span>Crowdsourced Anthropological Archive</span>
+        </div>
+        <h1 class="font-cinzel text-3xl sm:text-4xl lg:text-5xl font-bold text-amber-100">
+          Community Heritage Capsules
+        </h1>
+        <p class="font-serif-sacred text-amber-200/90 text-sm sm:text-base max-w-2xl leading-relaxed">
+          The living memory of a civilization lives in its kitchens, courtyards, and oral verses. Discover family heirlooms preserved by citizens across India, and light a Diya to appreciate authentic lore.
+        </p>
+      </div>
+
+      <div>
+        <a href="{% url 'capsule_submit' %}" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 text-slate-950 font-bold text-sm hover:from-amber-500 hover:to-yellow-400 shadow-xl shadow-amber-900/40 transition-all hover:scale-105">
+          <span class="text-lg">🪔</span>
+          <span>Submit Family Tradition</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- FILTERS AND GALLERY -->
+<section class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  
+  <!-- Filter Ribbon -->
+  <div class="bg-white rounded-2xl border border-amber-200/80 p-5 shadow-sm mb-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    
+    <!-- Status Tabs -->
+    <div class="flex items-center gap-2">
+      <a 
+        href="{% url 'capsules_list' %}?filter=verified{% if state_slug %}&state={{ state_slug }}{% endif %}{% if festival_slug %}&festival={{ festival_slug }}{% endif %}" 
+        class="px-4 py-2 rounded-xl text-xs font-bold transition-all {% if filter_type == 'verified' %}bg-amber-600 text-white shadow-md{% else %}bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200{% endif %}"
+      >
+        ✓ Verified Heritage Only
+      </a>
+      <a 
+        href="{% url 'capsules_list' %}?filter=all{% if state_slug %}&state={{ state_slug }}{% endif %}{% if festival_slug %}&festival={{ festival_slug }}{% endif %}" 
+        class="px-4 py-2 rounded-xl text-xs font-bold transition-all {% if filter_type == 'all' %}bg-indigo-950 text-amber-200 shadow-md{% else %}bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200{% endif %}"
+      >
+        All Submissions
+      </a>
+      {% if user.is_authenticated %}
+        <a 
+          href="{% url 'capsules_list' %}?filter=my" 
+          class="px-4 py-2 rounded-xl text-xs font-bold transition-all {% if filter_type == 'my' %}bg-amber-700 text-white shadow-md{% else %}bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200{% endif %}"
+        >
+          My Traditions
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Dropdown filters for State and Festival -->
+    <form method="GET" action="{% url 'capsules_list' %}" class="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="filter" value="{{ filter_type }}">
+      
+      <select name="state" class="px-3 py-2 rounded-lg border border-amber-200 bg-amber-50/50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+        <option value="">All States</option>
+        {% for s in states %}
+          <option value="{{ s.slug }}" {% if state_slug == s.slug %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="festival" class="px-3 py-2 rounded-lg border border-amber-200 bg-amber-50/50 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+        <option value="">All Festivals</option>
+        {% for f in festivals %}
+          <option value="{{ f.slug }}" {% if festival_slug == f.slug %}selected{% endif %}>{{ f.name }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold rounded-lg uppercase tracking-wider">
+        Filter
+      </button>
+      {% if state_slug or festival_slug %}
+        <a href="{% url 'capsules_list' %}?filter={{ filter_type }}" class="px-2.5 py-2 text-stone-500 hover:text-stone-800 text-xs font-semibold">
+          Clear
+        </a>
+      {% endif %}
+    </form>
+
+  </div>
+
+  <!-- CAPSULES GRID -->
+  {% if page_obj.object_list %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {% for capsule in page_obj %}
+        <div class="bg-white rounded-2xl border border-amber-200/80 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden manuscript-card p-6">
+          
+          <div class="space-y-3.5">
+            
+            <!-- Top meta and verification badge -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-amber-800 flex items-center gap-1">
+                <span>📍</span>
+                <span>{{ capsule.village_town_name }}, {{ capsule.state.name }}</span>
+              </span>
+
+              {% if capsule.is_verified %}
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
+                  ✓ Verified Heritage
+                </span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-stone-100 text-stone-600 border border-stone-300">
+                  ⏳ Pending Review
+                </span>
+              {% endif %}
+            </div>
+
+            <!-- Festival Tag (if any) -->
+            {% if capsule.festival %}
+              <div class="inline-block">
+                <a href="{{ capsule.festival.get_absolute_url }}" class="text-[11px] font-semibold text-indigo-900 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full hover:bg-indigo-100">
+                  {{ capsule.festival.name }}
+                </a>
+              </div>
+            {% else %}
+              <span class="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                Hyper-local Village Rite
+              </span>
+            {% endif %}
+
+            <!-- Title -->
+            <h3 class="font-cinzel text-lg font-bold text-stone-900 leading-snug">
+              {{ capsule.title }}
+            </h3>
+
+            <!-- Story Body -->
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed font-serif-sacred italic">
+              "{{ capsule.family_tradition_story }}"
+            </p>
+
+            <!-- User Uploaded Photo (if present) -->
+            {% if capsule.photo %}
+              <div class="rounded-xl overflow-hidden h-40 w-full mt-2 border border-amber-200">
+                <img src="{{ capsule.photo.url }}" alt="{{ capsule.title }}" class="w-full h-full object-cover">
+              </div>
+            {% endif %}
+
+          </div>
+
+          <!-- Bottom Author & Diya / Upvote Actions -->
+          <div class="pt-4 mt-4 border-t border-amber-100 flex items-center justify-between">
+            <div class="text-[11px] text-stone-500">
+              <span>Preserved by <strong>{{ capsule.user.first_name|default:capsule.user.username }}</strong></span>
+              <span class="block text-[10px] text-stone-400">{{ capsule.created_at|date:"M d, Y" }}</span>
+            </div>
+
+            <!-- Diya Appreciate Tradition (Upvote) Button -->
+            <button 
+              type="button"
+              class="diya-btn flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all duration-200 shadow-sm {% if user.is_authenticated and capsule|has_upvoted:user %}diya-active bg-amber-100 text-amber-800 border-amber-400{% else %}bg-amber-50/70 text-stone-700 border-amber-200 hover:border-amber-400 hover:bg-amber-50{% endif %}"
+              data-capsule-id="{{ capsule.id }}"
+              title="Light a Diya to appreciate this oral tradition"
+            >
+              <span class="diya-icon text-base">🪔</span>
+              <span class="diya-count font-mono text-sm">{{ capsule.upvote_count }}</span>
+              <span class="hidden sm:inline text-[11px]">Diyas</span>
+            </button>
+          </div>
+
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+      <div class="mt-12 flex justify-center gap-2 text-xs font-semibold">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if filter_type %}&filter={{ filter_type }}{% endif %}{% if state_slug %}&state={{ state_slug }}{% endif %}" class="px-4 py-2 rounded-lg bg-white border border-amber-200 text-stone-700 hover:bg-amber-50">
+            ← Previous
+          </a>
+        {% endif %}
+
+        <span class="px-4 py-2 rounded-lg bg-amber-600 text-white font-mono">
+          Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if filter_type %}&filter={{ filter_type }}{% endif %}{% if state_slug %}&state={{ state_slug }}{% endif %}" class="px-4 py-2 rounded-lg bg-white border border-amber-200 text-stone-700 hover:bg-amber-50">
+            Next →
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  {% else %}
+    <div class="text-center py-16 bg-white rounded-2xl border border-amber-200 p-8">
+      <span class="text-4xl">📜</span>
+      <h3 class="font-cinzel text-xl font-bold text-indigo-950 mt-3">No Heritage Capsules Found</h3>
+      <p class="text-sm text-stone-600 max-w-md mx-auto mt-2">
+        No community capsules match your current filters. Be the first to record an ancestral lore for this category!
+      </p>
+      <a href="{% url 'capsule_submit' %}" class="inline-block mt-4 px-5 py-2.5 rounded-xl bg-amber-600 text-white font-semibold text-xs tracking-wider uppercase shadow">
+        + Submit Family Lore Now
+      </a>
+    </div>
+  {% endif %}
+
+</section>
+
+{% endblock %}

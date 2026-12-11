@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load heritage_tags %}
+
+{% block title %}{{ user.first_name|default:user.username }}'s Cultural Contributions | Utsav-Chronicle{% endblock %}
+
+{% block content %}
+
+<div class="bg-[#F5EFE6] border-b border-amber-300/40 py-3">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-stone-600 flex items-center gap-2">
+    <a href="{% url 'home' %}" class="hover:text-amber-800">🏛️ Almanac</a>
+    <span>/</span>
+    <span class="font-bold text-amber-950">Contributor Sanctuary</span>
+  </div>
+</div>
+
+<section class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+  
+  <!-- Profile Header Card -->
+  <div class="bg-white rounded-3xl border-2 border-amber-300 p-8 shadow-xl manuscript-card flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div class="flex items-center gap-5">
+      <div class="w-16 h-16 rounded-2xl bg-amber-600 text-slate-950 text-2xl font-bold flex items-center justify-center font-cinzel shadow-md">
+        {{ user.username|slice:":1"|upper }}
+      </div>
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <h1 class="font-cinzel text-2xl font-bold text-indigo-950">
+            {{ user.first_name }} {{ user.last_name }}
+          </h1>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">
+            {% if user.is_staff %}Cultural Curator{% else %}Living Heritage Contributor{% endif %}
+          </span>
+        </div>
+        <p class="text-xs text-stone-500 font-mono">
+          @{{ user.username }} • Joined {{ user.date_joined|date:"M Y" }}
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <a href="{% url 'capsule_submit' %}" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs uppercase tracking-wider shadow">
+        + Submit New Tradition
+      </a>
+      {% if user.is_staff %}
+        <a href="{% url 'admin:index' %}" target="_blank" class="px-4 py-2.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-amber-200 font-bold text-xs uppercase tracking-wider border border-amber-500/40">
+          Admin Portal
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- TABBED SECTIONS: My Submissions vs My Upvoted Diyas -->
+  <div x-data="{ tab: 'submissions' }" class="space-y-6">
+    
+    <div class="flex items-center gap-3 border-b border-amber-200 pb-2">
+      <button 
+        @click="tab = 'submissions'" 
+        class="pb-2 px-3 font-cinzel font-bold text-sm transition-all"
+        :class="tab === 'submissions' ? 'text-amber-800 border-b-2 border-amber-600' : 'text-stone-500 hover:text-stone-800'"
+      >
+        📜 My Preserved Traditions ({{ my_capsules.count }})
+      </button>
+      <button 
+        @click="tab = 'upvoted'" 
+        class="pb-2 px-3 font-cinzel font-bold text-sm transition-all"
+        :class="tab === 'upvoted' ? 'text-amber-800 border-b-2 border-amber-600' : 'text-stone-500 hover:text-stone-800'"
+      >
+        🪔 Diyas I Have Lit ({{ upvoted_capsules.count }})
+      </button>
+    </div>
+
+    <!-- My Submissions Tab -->
+    <div x-show="tab === 'submissions'" class="space-y-4">
+      {% if my_capsules.exists %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {% for cap in my_capsules %}
+            <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm space-y-3 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-amber-800">📍 {{ cap.village_town_name }}, {{ cap.state.name }}</span>
+                  {% if cap.is_verified %}
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      ✓ Verified
+                    </span>
+                  {% else %}
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                      ⏳ In Moderation
+                    </span>
+                  {% endif %}
+                </div>
+
+                <h4 class="font-cinzel text-lg font-bold text-stone-900 mt-2">
+                  {{ cap.title }}
+                </h4>
+
+                <p class="text-xs text-stone-600 italic line-clamp-3 mt-1">
+                  "{{ cap.family_tradition_story }}"
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-amber-100 flex items-center justify-between text-xs text-stone-500">
+                <span>Submitted {{ cap.created_at|date:"M d, Y" }}</span>
+                <span class="font-bold text-amber-700">🪔 {{ cap.upvote_count }} Diyas</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-12 bg-white rounded-2xl border border-amber-200 p-8">
+          <p class="text-sm text-stone-600">You haven't submitted any family traditions yet.</p>
+          <a href="{% url 'capsule_submit' %}" class="mt-3 inline-block px-4 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold">
+            Preserve Your First Tradition Now
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Upvoted Tab -->
+    <div x-show="tab === 'upvoted'" x-cloak class="space-y-4">
+      {% if upvoted_capsules.exists %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {% for cap in upvoted_capsules %}
+            <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm space-y-3 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-amber-800">📍 {{ cap.village_town_name }}, {{ cap.state.name }}</span>
+                  <span class="text-amber-600 font-bold">🪔 Diya Lit</span>
+                </div>
+
+                <h4 class="font-cinzel text-lg font-bold text-stone-900 mt-2">
+                  {{ cap.title }}
+                </h4>
+
+                <p class="text-xs text-stone-600 italic line-clamp-3 mt-1">
+                  "{{ cap.family_tradition_story }}"
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-amber-100 flex items-center justify-between text-xs text-stone-500">
+                <span>By {{ cap.user.first_name|default:cap.user.username }}</span>
+                <span class="font-mono text-amber-800 font-bold">Total: {{ cap.upvote_count }}</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-12 bg-white rounded-2xl border border-amber-200 p-8">
+          <p class="text-sm text-stone-600">You haven't lit any Diyas yet. Explore heritage capsules to appreciate oral traditions.</p>
+          <a href="{% url 'capsules_list' %}" class="mt-3 inline-block px-4 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold">
+            Explore Capsules
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+</section>
+
+{% endblock %}

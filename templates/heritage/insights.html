@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Cultural Heritage Analytics — Visualizing Vedic Seasons & Culinary Chemistry | Utsav-Chronicle{% endblock %}
+
+{% block content %}
+
+<!-- HERO INTRO -->
+<section class="relative bg-indigo-950 text-amber-50 py-12 border-b-2 border-amber-500/40 overflow-hidden">
+  <img src="{% static 'images/hero-indian-culture.jpg' %}" alt="Indian Heritage Backdrop" class="absolute inset-0 w-full h-full object-cover object-center opacity-35 pointer-events-none">
+  <div class="absolute inset-0 bg-gradient-to-r from-indigo-950/95 via-indigo-950/80 to-slate-900/75 pointer-events-none"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 relative z-10">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-widest">
+      <span>📊</span>
+      <span>Quantitative Cultural Analytics</span>
+    </div>
+    <h1 class="font-cinzel text-3xl sm:text-4xl lg:text-5xl font-bold text-amber-100">
+      Cultural Heritage Analytics
+    </h1>
+    <p class="font-serif-sacred text-amber-200/90 text-sm sm:text-base max-w-3xl leading-relaxed">
+      Visualizing the astronomical rhythms, seasonal distribution, and nutritional profiles of India's living cultural traditions through dynamic database analytics.
+    </p>
+  </div>
+</section>
+
+
+<!-- KPI CARDS -->
+<section class="py-10 bg-[#F5EFE6] border-b border-amber-300/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+      
+      <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm">
+        <span class="text-xs uppercase tracking-widest text-amber-800 font-bold">Vedic Ritus</span>
+        <div class="font-cinzel text-3xl font-extrabold text-indigo-950 mt-1">6 Seasons</div>
+        <p class="text-[11px] text-stone-500 mt-1">Shad-Ritu Cyclical Clock</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm">
+        <span class="text-xs uppercase tracking-widest text-amber-800 font-bold">Cataloged Festivals</span>
+        <div class="font-cinzel text-3xl font-extrabold text-indigo-950 mt-1">{{ total_festivals_count }} Traditions</div>
+        <p class="text-[11px] text-stone-500 mt-1">Across 12 States & 6 Zones</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm">
+        <span class="text-xs uppercase tracking-widest text-amber-800 font-bold">Decoded Rituals</span>
+        <div class="font-cinzel text-3xl font-extrabold text-indigo-950 mt-1">{{ total_steps_count }} Rites</div>
+        <p class="text-[11px] text-stone-500 mt-1">Lore vs. Logic Dual Persp.</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-amber-200 shadow-sm">
+        <span class="text-xs uppercase tracking-widest text-amber-800 font-bold">Preserved Lore</span>
+        <div class="font-cinzel text-3xl font-extrabold text-indigo-950 mt-1">{{ total_capsules_count }} Capsules</div>
+        <p class="text-[11px] text-stone-500 mt-1">Peer & Admin Verified</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- CHARTS GRID -->
+<section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+  
+  <!-- ROW 1: Ritu Distribution & Dietary Profile (2 charts) -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    
+    <!-- Chart 1: Shad-Ritu Seasonal Distribution -->
+    <div class="bg-white p-6 sm:p-8 rounded-3xl border-2 border-amber-200 shadow-lg manuscript-card space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-amber-100">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-700">Seasonal Rhythms</span>
+          <h3 class="font-cinzel text-xl font-bold text-indigo-950">
+            Festivals Across the 6 Vedic Ritus
+          </h3>
+        </div>
+        <span class="text-xl">🌸</span>
+      </div>
+      <p class="text-xs text-stone-600">
+        Distribution of festivals across Vasanta (Spring), Grishma (Summer), Varsha (Monsoon), Sharad (Autumn), Hemanta (Pre-Winter), and Shishira (Winter).
+      </p>
+      <div class="h-72 relative flex items-center justify-center">
+        <canvas id="rituChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 2: Dietary Profile of Heirloom Recipes -->
+    <div class="bg-white p-6 sm:p-8 rounded-3xl border-2 border-amber-200 shadow-lg manuscript-card space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-amber-100">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-700">Nutritional Ecology</span>
+          <h3 class="font-cinzel text-xl font-bold text-indigo-950">
+            Dietary Profile of Heirloom Dishes
+          </h3>
+        </div>
+        <span class="text-xl">🍲</span>
+      </div>
+      <p class="text-xs text-stone-600">
+        Classification of ceremonial kitchen dishes by Ayurvedic and environmental dietary frameworks (Sattvic, Vegetarian, Tribal, Coastal).
+      </p>
+      <div class="h-72 relative flex items-center justify-center">
+        <canvas id="dietaryChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 2: Cultural Zones & Harvest Clusters -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    
+    <!-- Chart 3: Regional Representation across Cultural Zones -->
+    <div class="bg-white p-6 sm:p-8 rounded-3xl border-2 border-amber-200 shadow-lg manuscript-card space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-amber-100">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-700">Geographic Spread</span>
+          <h3 class="font-cinzel text-xl font-bold text-indigo-950">
+            Traditions Across Indian Cultural Zones
+          </h3>
+        </div>
+        <span class="text-xl">🗺️</span>
+      </div>
+      <p class="text-xs text-stone-600">
+        Representation of cataloged festivals across North, South, East, West, North-East, and Central India.
+      </p>
+      <div class="h-72 relative flex items-center justify-center">
+        <canvas id="zoneChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 4: Harvest Clusters -->
+    <div class="bg-white p-6 sm:p-8 rounded-3xl border-2 border-amber-200 shadow-lg manuscript-card space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-amber-100">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-700">Astronomical Clusters</span>
+          <h3 class="font-cinzel text-xl font-bold text-indigo-950">
+            Festivals Grouped by Harvest Clusters
+          </h3>
+        </div>
+        <span class="text-xl">🌾</span>
+      </div>
+      <p class="text-xs text-stone-600">
+        Parallel celebrations linked by the same astronomical and agricultural milestones.
+      </p>
+      <div class="h-72 relative flex items-center justify-center">
+        <canvas id="clusterChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LEADERBOARD: TOP APPRECIATED COMMUNITY TRADITIONS -->
+  <div class="bg-white rounded-3xl border-2 border-amber-300 p-8 shadow-xl manuscript-card space-y-6">
+    <div class="flex items-center justify-between pb-4 border-b border-amber-200">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Gamified Cultural Preservation</span>
+        <h3 class="font-cinzel text-2xl font-bold text-indigo-950 mt-1">
+          Most Appreciated Community Traditions (Diya Honor Roll)
+        </h3>
+      </div>
+      <a href="{% url 'capsules_list' %}" class="text-xs font-bold text-amber-700 hover:text-amber-900">
+        View All Archives →
+      </a>
+    </div>
+
+    <div class="space-y-4">
+      {% for cap in top_capsules %}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-xl bg-amber-50/40 border border-amber-200/70 hover:bg-amber-50 transition-colors gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-semibold text-amber-900">📍 {{ cap.village_town_name }}, {{ cap.state.name }}</span>
+              <span class="text-stone-400">•</span>
+              <span class="text-stone-500 font-mono">By {{ cap.user.first_name|default:cap.user.username }}</span>
+            </div>
+            <h4 class="font-serif-sacred font-bold text-stone-900 text-sm sm:text-base">
+              {{ cap.title }}
+            </h4>
+          </div>
+
+          <div class="flex items-center gap-3 self-end sm:self-auto">
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-bold text-xs shadow-sm">
+              <span class="text-base">🪔</span>
+              <span class="font-mono">{{ cap.num_upvotes }}</span>
+              <span>Diyas</span>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</section>
+
+<!-- CHART.JS INITIALIZATION SCRIPT -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  
+  // Safely parse JSON data from Django context
+  const rituData = JSON.parse('{{ ritu_counts_json|escapejs }}');
+  const zoneData = JSON.parse('{{ zone_counts_json|escapejs }}');
+  const dietaryData = JSON.parse('{{ dietary_counts_json|escapejs }}');
+  const clusterData = JSON.parse('{{ cluster_counts_json|escapejs }}');
+
+  // Chart styling defaults
+  Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
+  Chart.defaults.color = '#57534E';
+
+  // 1. Ritu Chart (Polar Area / Doughnut)
+  const rituCtx = document.getElementById('rituChart').getContext('2d');
+  new Chart(rituCtx, {
+    type: 'polarArea',
+    data: {
+      labels: Object.keys(rituData),
+      datasets: [{
+        data: Object.values(rituData),
+        backgroundColor: [
+          'rgba(16, 185, 129, 0.75)',  // Vasanta (Spring green)
+          'rgba(245, 158, 11, 0.75)',  // Grishma (Summer gold)
+          'rgba(59, 130, 246, 0.75)',   // Varsha (Monsoon blue)
+          'rgba(217, 119, 6, 0.75)',   // Sharad (Autumn saffron)
+          'rgba(190, 24, 93, 0.75)',   // Hemanta (Pre-winter rose)
+          'rgba(30, 27, 75, 0.85)',    // Shishira (Winter deep indigo)
+        ],
+        borderColor: '#FDFBF7',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+      }
+    }
+  });
+
+  // 2. Dietary Chart (Doughnut)
+  const dietaryCtx = document.getElementById('dietaryChart').getContext('2d');
+  new Chart(dietaryCtx, {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(dietaryData),
+      datasets: [{
+        data: Object.values(dietaryData),
+        backgroundColor: [
+          '#059669', // Sattvic (emerald)
+          '#16A34A', // Vegetarian (green)
+          '#0284C7', // Coastal (sky)
+          '#D97706', // Tribal (amber)
+          '#10B981', // Vegan (teal)
+        ],
+        borderWidth: 3,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+      }
+    }
+  });
+
+  // 3. Cultural Zone Bar Chart
+  const zoneCtx = document.getElementById('zoneChart').getContext('2d');
+  new Chart(zoneCtx, {
+    type: 'bar',
+    data: {
+      labels: Object.keys(zoneData),
+      datasets: [{
+        label: 'Festivals',
+        data: Object.values(zoneData),
+        backgroundColor: '#D97706',
+        borderRadius: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1 }
+        }
+      }
+    }
+  });
+
+  // 4. Harvest Clusters Horizontal Bar Chart
+  const clusterCtx = document.getElementById('clusterChart').getContext('2d');
+  new Chart(clusterCtx, {
+    type: 'bar',
+    data: {
+      labels: Object.keys(clusterData),
+      datasets: [{
+        label: 'Festivals',
+        data: Object.values(clusterData),
+        backgroundColor: '#1E1B4B',
+        borderRadius: 8,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { stepSize: 1 }
+        }
+      }
+    }
+  });
+
+});
+</script>
+
+{% endblock %}

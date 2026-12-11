@@ -1,0 +1,85 @@
+<footer class="bg-indigo-950 border-t-2 border-amber-600/40 text-amber-100/80 pt-16 pb-12 mt-20 relative overflow-hidden">
+  <!-- Subtle decorative background pattern -->
+  <div class="absolute inset-0 opacity-5 bg-[radial-gradient(#F59E0B_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-indigo-900/80">
+      
+      <!-- Brand & Mission (2 cols) -->
+      <div class="lg:col-span-2 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-amber-600/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+            🪔
+          </div>
+          <span class="font-cinzel text-xl font-bold tracking-wider text-amber-100">
+            UTSAV•CHRONICLE
+          </span>
+        </div>
+        <p class="text-xs text-amber-300 font-serif-sacred uppercase tracking-widest">
+          The Living Indian Cultural & Culinary Almanac
+        </p>
+        <p class="text-sm text-stone-300 leading-relaxed max-w-sm">
+          An advanced university capstone research repository dedicated to cataloging India's hyper-local festival ceremonies, dual-perspective "Lore vs. Logic" ritual rationale, and ancestral heirloom culinary chemistry across the six Vedic Ritus.
+        </p>
+        <div class="flex items-center gap-2 pt-2 text-xs text-amber-400/90 font-mono">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Open Academic Cultural Repository • Capstone Release</span>
+        </div>
+      </div>
+
+      <!-- Quick Exploration -->
+      <div class="space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-widest text-amber-400">Almanac Pillars</h4>
+        <ul class="space-y-2 text-sm text-stone-300">
+          <li><a href="{% url 'home' %}" class="hover:text-amber-300 transition-colors">🏛️ Cultural Almanac</a></li>
+          <li><a href="{% url 'compare' %}" class="hover:text-amber-300 transition-colors">⚖️ Parallel Traditions</a></li>
+          <li><a href="{% url 'regional_explorer' %}" class="hover:text-amber-300 transition-colors">🗺️ Regional Explorer</a></li>
+          <li><a href="{% url 'capsules_list' %}" class="hover:text-amber-300 transition-colors">📜 Heritage Capsules</a></li>
+          <li><a href="{% url 'insights' %}" class="hover:text-amber-300 transition-colors">📊 Cultural Analytics</a></li>
+        </ul>
+      </div>
+
+      <!-- Indian Shad-Ritu (6 Seasons) -->
+      <div class="space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-widest text-amber-400">The 6 Vedic Ritus</h4>
+        <ul class="space-y-1.5 text-xs text-stone-300">
+          <li><a href="{% url 'home' %}?ritu=VASANTA" class="hover:text-amber-300">🌸 <strong>Vasanta:</strong> Spring (Chaitra–Vaishakha)</a></li>
+          <li><a href="{% url 'home' %}?ritu=GRISHMA" class="hover:text-amber-300">☀️ <strong>Grishma:</strong> Summer (Jyeshtha–Ashadha)</a></li>
+          <li><a href="{% url 'home' %}?ritu=VARSHA" class="hover:text-amber-300">🌧️ <strong>Varsha:</strong> Monsoon (Shravana–Bhadra)</a></li>
+          <li><a href="{% url 'home' %}?ritu=SHARAD" class="hover:text-amber-300">🌾 <strong>Sharad:</strong> Autumn (Ashvina–Kartika)</a></li>
+          <li><a href="{% url 'home' %}?ritu=HEMANTA" class="hover:text-amber-300">❄️ <strong>Hemanta:</strong> Pre-Winter (Margashirsha)</a></li>
+          <li><a href="{% url 'home' %}?ritu=SHISHIRA" class="hover:text-amber-300">🪵 <strong>Shishira:</strong> Winter (Magha–Phalguna)</a></li>
+        </ul>
+      </div>
+
+      <!-- Cultural Zones -->
+      <div class="space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-widest text-amber-400">Cultural Zones</h4>
+        <ul class="space-y-2 text-sm text-stone-300">
+          {% for zone in nav_zones %}
+            <li>
+              <a href="{% url 'regional_explorer' %}?zone={{ zone.slug }}" class="hover:text-amber-300 transition-colors flex items-center justify-between">
+                <span>{{ zone.name }} India</span>
+                <span class="text-xs text-amber-500 font-mono">{{ zone.states.count }} states</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom credits -->
+    <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-400 gap-4">
+      <p>
+        © 2026 Utsav-Chronicle Almanac. Crafted for academic preservation & culinary humanities research.
+      </p>
+      <div class="flex items-center gap-4 text-amber-300/80">
+        <span>Django 6.1 • Tailwind CSS • Alpine.js • Chart.js</span>
+        {% if user.is_staff %}
+          <a href="{% url 'admin:index' %}" class="text-amber-400 underline hover:text-amber-200">Admin Portal</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</footer>
